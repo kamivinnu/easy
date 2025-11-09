@@ -1,0 +1,213 @@
+Create a Class Employee with the following specifications
+
+
+Properties
+----------
+string Name -> no blank names should be allowed
+int EmpNo -> must be greater than 0
+decimal Basic -> must be between some range
+short DeptNo -> must be > 0
+
+Methods
+-------
+decimal GetNetSalary() -> returns calculated net salary (Use any formula to get net salary based on Basic salary)
+
+
+Create constructors to accept initial values for Employee obj
+eg
+Employee o1 = new Employee(1,"Amol",123465, 10);
+Employee o2 = new Employee(1,"Amol",123465);
+Employee o3 = new Employee(1,"Amol");
+Employee o4 = new Employee(1);
+Employee o5 = new Employee();
+
+
+using System;
+using System.Linq;
+
+public class Employee
+{
+    // Constants for Basic salary range
+    private const decimal MinBasic = 20000.00M;
+    private const decimal MaxBasic = 150000.00M;
+
+    // --- Properties with Validation ---
+
+    // Private backing field for Employee Number
+    private int empNo;
+    // EmpNo property (must be > 0)
+    public int EmpNo
+    {
+        get { return empNo; }
+        set
+        {
+            if (value <= 0)
+            {
+                throw new ArgumentOutOfRangeException("EmpNo", "Employee Number must be greater than 0.");
+            }
+            empNo = value;
+        }
+    }
+
+    // Private backing field for Name
+    private string name;
+    // Name property (no blank names allowed)
+    public string Name
+    {
+        get { return name; }
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new ArgumentException("Name cannot be blank.");
+            }
+            name = value;
+        }
+    }
+
+    // Private backing field for Basic salary
+    private decimal basic;
+    // Basic property (must be within range)
+    public decimal Basic
+    {
+        get { return basic; }
+        set
+        {
+            if (value < MinBasic || value > MaxBasic)
+            {
+                throw new ArgumentOutOfRangeException(
+                    "Basic", 
+                    $"Basic salary must be between {MinBasic:C} and {MaxBasic:C}."
+                );
+            }
+            basic = value;
+        }
+    }
+
+    // Private backing field for Department Number
+    private short deptNo;
+    // DeptNo property (must be > 0)
+    public short DeptNo
+    {
+        get { return deptNo; }
+        set
+        {
+            if (value <= 0)
+            {
+                throw new ArgumentOutOfRangeException("DeptNo", "Department Number must be greater than 0.");
+            }
+            deptNo = value;
+        }
+    }
+
+    /// <summary>
+    /// Calculates and returns the net salary.
+    /// Formula used: Net Salary = Basic + HRA (15% of Basic) - Tax (7% of Basic)
+    /// </summary>
+    /// <returns>The calculated net salary.</returns>
+    public decimal GetNetSalary()
+    {
+        decimal hra = basic * 0.15M; // House Rent Allowance (15%)
+        decimal tax = basic * 0.07M;  // Tax deduction (7%)
+        return basic + hra - tax;
+    }
+
+    // --- Constructors ---
+
+    // 1. Full Constructor: EmpNo, Name, Basic, DeptNo
+    // Employee o1 = new Employee(1, "Amol", 123465, 10);
+    public Employee(int EmpNo, string Name, decimal Basic, short DeptNo)
+    {
+        // Use properties to set values, which includes all validation
+        this.EmpNo = EmpNo;
+        this.Name = Name;
+        this.Basic = Basic;
+        this.DeptNo = DeptNo;
+    }
+
+    // 2. Constructor: EmpNo, Name, Basic (DeptNo defaults to 1)
+    // Employee o2 = new Employee(1, "Amol", 123465);
+    public Employee(int EmpNo, string Name, decimal Basic) : this(EmpNo, Name, Basic, 1)
+    {
+        // Calls the full constructor (1)
+    }
+
+    // 3. Constructor: EmpNo, Name (Basic defaults to MinBasic, DeptNo defaults to 1)
+    // Employee o3 = new Employee(1, "Amol");
+    public Employee(int EmpNo, string Name) : this(EmpNo, Name, MinBasic, 1)
+    {
+        // Calls constructor (1)
+    }
+
+    // 4. Constructor: EmpNo (Name defaults to "Unknown", Basic to MinBasic, DeptNo to 1)
+    // Employee o4 = new Employee(1);
+    public Employee(int EmpNo) : this(EmpNo, "Unknown", MinBasic, 1)
+    {
+        // Calls constructor (1)
+    }
+
+    // 5. Parameterless Constructor (Defaults for all fields)
+    // Employee o5 = new Employee();
+    public Employee() : this(1, "Unknown", MinBasic, 1) // Default EmpNo to 1 (or any valid number)
+    {
+        // Calls constructor (1)
+    }
+    
+    // Helper method for quick display
+    public override string ToString()
+    {
+        return $"[EmpNo: {EmpNo}, Name: {Name}, Basic: {Basic:C}, DeptNo: {DeptNo}, Net Salary: {GetNetSalary():C}]";
+    }
+}
+
+-------
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        Console.WriteLine("--- Testing Constructors (Defaults) ---");
+        
+        // o1: Full Constructor
+        Employee o1 = new Employee(101, "Amol Shinde", 123465M, 10); 
+        Console.WriteLine($"o1: {o1}");
+        
+        // o2: Defaults DeptNo to 1
+        Employee o2 = new Employee(102, "Bhavin Patel", 50000M);
+        Console.WriteLine($"o2: {o2}");
+        
+        // o3: Defaults Basic to MinBasic, DeptNo to 1
+        Employee o3 = new Employee(103, "Charlie D'Souza");
+        Console.WriteLine($"o3: {o3}");
+        
+        // o4: Defaults Name, Basic, and DeptNo
+        Employee o4 = new Employee(104);
+        Console.WriteLine($"o4: {o4}");
+        
+        // o5: Defaults all fields
+        Employee o5 = new Employee();
+        Console.WriteLine($"o5: {o5}");
+
+        Console.WriteLine("\n--- Testing Validation Failures ---");
+
+        try
+        {
+            // Invalid Name
+            Employee fail1 = new Employee(200, "", 50000M, 10); 
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine($"Name Error: {ex.Message}"); // Output: Name cannot be blank.
+        }
+
+        try
+        {
+            // Invalid Basic Salary (too low)
+            o1.Basic = 10000M; 
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            Console.WriteLine($"Basic Error: {ex.Message.Split('\n').First()}"); // Output: Basic salary must be between $20,000.00 and $150,000.00.
+        }
+    }
+}

@@ -1,0 +1,185 @@
+1. CDAC has certain number of batches. each batch has certain number of students
+         accept number of batches. for each batch accept number of students.
+         create an array to store mark for each student (1 student has only 1 subject mark)
+        accept the marks.
+        display the marks.
+
+
+
+2. Create an array of Employee class objects
+        Accept details for all Employees
+        Display the Employee with highest Salary
+        Accept EmpNo to be searched. Display all details for that employee.
+
+
+using System;
+
+public class BatchMarks
+{
+    public static void RunBatchMarksDemo()
+    {
+        Console.WriteLine("--- 1. CDAC Batch Marks Management ---");
+
+        // 1. Accept number of batches
+        Console.Write("Enter the number of batches: ");
+        if (!int.TryParse(Console.ReadLine(), out int numBatches) || numBatches <= 0)
+        {
+            Console.WriteLine("Invalid number of batches. Exiting.");
+            return;
+        }
+
+        // Create a jagged array (array of arrays) to store marks
+        // The size of the main array is the number of batches
+        int[][] batchMarks = new int[numBatches][];
+
+        // 2. For each batch, accept number of students and create inner array
+        for (int i = 0; i < numBatches; i++)
+        {
+            Console.WriteLine($"\n--- Batch {i + 1} ---");
+            Console.Write($"Enter the number of students in Batch {i + 1}: ");
+
+            if (!int.TryParse(Console.ReadLine(), out int numStudents) || numStudents <= 0)
+            {
+                Console.WriteLine("Invalid number of students. Skipping this batch.");
+                batchMarks[i] = new int[0]; // Assign an empty array
+                continue;
+            }
+
+            // Create the inner array (row) for the current batch
+            batchMarks[i] = new int[numStudents];
+
+            // 3. Accept the marks for each student
+            for (int j = 0; j < numStudents; j++)
+            {
+                Console.Write($"Enter mark for Student {j + 1} in Batch {i + 1}: ");
+                if (!int.TryParse(Console.ReadLine(), out int mark))
+                {
+                    Console.WriteLine("Invalid mark format. Setting mark to 0.");
+                    mark = 0;
+                }
+                batchMarks[i][j] = mark;
+            }
+        }
+
+        // 4. Display the marks
+        Console.WriteLine("\n--- Displaying All Batch Marks ---");
+        for (int i = 0; i < batchMarks.Length; i++)
+        {
+            Console.Write($"Batch {i + 1} Marks: ");
+            if (batchMarks[i].Length == 0)
+            {
+                Console.WriteLine(" (No students entered for this batch)");
+                continue;
+            }
+
+            // Iterate over the inner array for the current batch
+            for (int j = 0; j < batchMarks[i].Length; j++)
+            {
+                Console.Write($"{batchMarks[i][j]} ");
+            }
+            Console.WriteLine();
+        }
+    }
+}
+
+----------------------------------
+
+using System;
+using System.Linq;
+
+public class EmployeeArrayDemo
+{
+    public static void RunEmployeeArrayDemo()
+    {
+        Console.WriteLine("\n" + new string('=', 50));
+        Console.WriteLine("--- 2. Employee Array Operations ---");
+
+        // 1. Create an array of Employee class objects
+        Console.Write("Enter the total number of employees: ");
+        if (!int.TryParse(Console.ReadLine(), out int numEmployees) || numEmployees <= 0)
+        {
+            Console.WriteLine("Invalid number of employees. Exiting.");
+            return;
+        }
+
+        // Initialize the array
+        Employee[] employeeArray = new Employee[numEmployees];
+
+        // 2. Accept details for all Employees
+        for (int i = 0; i < numEmployees; i++)
+        {
+            bool inputSuccess = false;
+            while (!inputSuccess)
+            {
+                Console.WriteLine($"\n--- Employee {i + 1} of {numEmployees} ---");
+                try
+                {
+                    Console.Write("Enter Name: ");
+                    string name = Console.ReadLine();
+
+                    Console.Write("Enter Basic Salary (10000.00 to 100000.00): ");
+                    decimal basic = decimal.Parse(Console.ReadLine());
+
+                    Console.Write("Enter Department Number (> 0): ");
+                    short deptNo = short.Parse(Console.ReadLine());
+
+                    // The Employee constructor handles EmpNo autogeneration
+                    employeeArray[i] = new Employee(name, basic, deptNo);
+                    inputSuccess = true;
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine("Error: Invalid number format. Please re-enter details.");
+                }
+                catch (ArgumentException ex)
+                {
+                    Console.WriteLine($"Validation Error: {ex.Message}. Please re-enter details.");
+                }
+            }
+        }
+
+        // 3. Display the Employee with highest Salary
+        if (employeeArray.Length > 0)
+        {
+            // Use LINQ's OrderByDescending to find the employee with the max Net Salary
+            Employee highestPaid = employeeArray
+                .OrderByDescending(e => e.GetNetSalary()) // Sort by calculated Net Salary
+                .FirstOrDefault();
+
+            Console.WriteLine("\n**Employee with the HIGHEST Net Salary:**");
+            Console.WriteLine(highestPaid);
+            Console.WriteLine($"Net Salary: {highestPaid.GetNetSalary():C}");
+        }
+
+        // 4. Accept EmpNo to be searched. Display all details for that employee.
+        Console.Write("\n\nEnter Employee No. to search: ");
+        if (int.TryParse(Console.ReadLine(), out int searchEmpNo))
+        {
+            // Use LINQ's FirstOrDefault() to search the array
+            Employee foundEmp = employeeArray.FirstOrDefault(e => e.EmpNo == searchEmpNo);
+
+            if (foundEmp != null)
+            {
+                Console.WriteLine("\n**Employee Found:**");
+                Console.WriteLine(foundEmp);
+                Console.WriteLine($"Net Salary: {foundEmp.GetNetSalary():C}");
+            }
+            else
+            {
+                Console.WriteLine($"Employee with EmpNo {searchEmpNo} not found.");
+            }
+        }
+    }
+}
+
+// To run all demos:
+/*
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        BatchMarks.RunBatchMarksDemo();
+        EmployeeArrayDemo.RunEmployeeArrayDemo();
+    }
+}
+*/
